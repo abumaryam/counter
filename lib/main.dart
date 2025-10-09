@@ -15,57 +15,55 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const HomePage(),
+    );
+  }
+}
+// Widget paling atas yang memiliki state
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+class _HomePageState extends State<HomePage> {
+  String userName = "Dian Prawira"; // <-- State ada di sini
+
+  @override
+  Widget build(BuildContext context) {
+    // State 'userName' harus dioper ke CustomAppBar
+    return CustomAppBar(userName: userName);
+  }
+}
+
+// Widget perantara. Dia tidak butuh 'userName',
+// tapi terpaksa menerimanya untuk dioper lagi ke bawah.
+class CustomAppBar extends StatelessWidget {
+  final String userName; // <-- Terpaksa menerima ini
+  const CustomAppBar({super.key, required this.userName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Home"),
+        // 'userName' dioper lagi ke widget yang benar-benar butuh.
+        actions: [WelcomeMessage(userName: userName)],
+      ),
+      body: const Center(child: Text("Konten Halaman")),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-      setState(() {
-        debugPrint('Nilai counter: $_counter');
-        _counter++;
-      });
-  }
+// Widget inilah yang sebenarnya butuh state 'userName'.
+class WelcomeMessage extends StatelessWidget {
+  final String userName;
+  const WelcomeMessage({super.key, required this.userName});
 
   @override
   Widget build(BuildContext context) {
-    debugPrint('Aplikasi di build');
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text(
-              'You have pushed the button this many times:',
-            ),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        child: const Icon(Icons.add),
-      ), 
+    return Padding(
+      padding: const EdgeInsets.only(right: 16.0),
+      child: Center(child: Text("Halo, $userName")),
     );
   }
 }
