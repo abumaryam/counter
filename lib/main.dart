@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'provider/counter_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'very_expensive_widget.dart';
 
+final counterProvider = StateProvider<int>((ref) => 0);
 void main() {
-  runApp(ChangeNotifierProvider(
-    create: (context) => CounterProvider(), 
-    child: const MyApp()));
+  runApp(const ProviderScope(
+    child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -25,25 +24,22 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class MyHomePage extends StatefulWidget {
+class MyHomePage extends ConsumerWidget {
   const MyHomePage({super.key, required this.title});
 
   final String title;
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
 
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     debugPrint('Aplikasi di build');
+
+    final counter = ref.watch(counterProvider);
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
+        title: Text(title),
       ),
       body: Center(
         child: Column(
@@ -52,24 +48,18 @@ class _MyHomePageState extends State<MyHomePage> {
             const Text(
               'You have pushed the button this many kali:',
             ),
-            Consumer<CounterProvider>(
-                  builder: (context, counterProvider, child) {
-                    debugPrint("Hanya Text yang di-rebuild!");
-                    return Text(
-                       '${counterProvider.counter}',
-                       style: Theme.of(context).textTheme.headlineMedium,
-                    );
-                  },
-               ),
-               const VeryExpensiveWidget(),
-            
+            Text(
+              '$counter',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const VeryExpensiveWidget(),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Provider.of<CounterProvider>(context, listen: false).incrementCounter(),
+        onPressed: () => ref.read(counterProvider.notifier).state++,
         child: const Icon(Icons.add),
-      ), 
+      ),
     );
   }
 }
